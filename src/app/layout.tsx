@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { Sora } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { ThemeProvider } from "@/presentation/providers/theme-provider";
-import { DEFAULT_OG_IMAGE, ORGANIZATION_NAME, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, ORGANIZATION_NAME, SITE_LOGO_PATH, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const heading = Fraunces({
+/**
+ * Sora (variable font, weights 100–800) is the portal's single typeface, for
+ * body text and headings alike. next/font self-hosts it from the build output,
+ * so visitors never contact Google, and its size-adjusted fallback avoids
+ * layout shift while it loads. The "latin" subset covers every Portuguese
+ * character. Both CSS variables are kept so existing classes (font-sans,
+ * font-heading) keep working unchanged.
+ */
+const heading = Sora({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
-const body = Manrope({
+const body = Sora({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -62,7 +67,7 @@ export const metadata: Metadata = {
     images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
-    icon: "/images/logotipo_endiama.png",
+    icon: SITE_LOGO_PATH,
   },
   // Search Console / Bing Webmaster ownership tags — emitted only when the
   // corresponding env var is set (see .env.example).

@@ -28,9 +28,9 @@ export const SITE_NAME = "ENDIAMA Notícias";
 /** Official short name of the organisation, as already used across the portal. */
 export const ORGANIZATION_NAME = "ENDIAMA E.P.";
 export const ORGANIZATION_LEGAL_NAME = "Empresa Nacional de Diamantes de Angola, E.P.";
-export const SITE_LOGO_PATH = "/images/logotipo_endiama.png";
-/** Institutional share image for pages that have no image of their own (real size: 1043×239). */
-export const DEFAULT_OG_IMAGE = { url: "/images/logotipo_endiama.png", width: 1043, height: 239 } as const;
+export const SITE_LOGO_PATH = "/images/logotipo_endiama_institucional.png";
+/** Institutional share image for pages that have no image of their own. Keep width/height equal to the logo file's real size when it is replaced. */
+export const DEFAULT_OG_IMAGE = { url: SITE_LOGO_PATH, width: 692, height: 312 } as const;
 export const SITE_LOCALE = "pt_AO";
 export const SITE_LANGUAGE = "pt";
 

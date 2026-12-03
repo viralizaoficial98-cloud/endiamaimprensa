@@ -293,6 +293,19 @@ body {
   }
 }
 
+/* Sora weight scale (body 400, menu 500, subtitles 600, main titles 700).
+ * Headings were styled for the former serif at weight 500; with Sora they take
+ * the scale's heavier weights here, in one place, instead of in every component.
+ * Headings that already ask for semibold/bold keep their own weight. */
+@layer utilities {
+  h1.font-heading:is(.font-normal, .font-medium) {
+    font-weight: 700;
+  }
+  :is(h2, h3).font-heading:is(.font-normal, .font-medium) {
+    font-weight: 600;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -335,7 +348,7 @@ body {
   margin-bottom: 0.6em;
   font-family: var(--font-heading);
   font-size: 1.5em;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--foreground);
 }
 .news-richtext h3,
@@ -344,7 +357,7 @@ body {
   margin-bottom: 0.6em;
   font-family: var(--font-heading);
   font-size: 1.25em;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--foreground);
 }
 .news-richtext h4,
@@ -353,7 +366,7 @@ body {
   margin-bottom: 0.5em;
   font-family: var(--font-heading);
   font-size: 1.1em;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--foreground);
 }
 .news-richtext ul,

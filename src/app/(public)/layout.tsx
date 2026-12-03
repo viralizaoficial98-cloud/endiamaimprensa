@@ -1,5 +1,3 @@
-import { getLocale } from "next-intl/server";
-import { getAllCategories } from "@/application/use-cases/category-use-cases";
 import { getSocialLinks } from "@/application/use-cases/social-link-use-cases";
 import { jsonLdGraph, organizationJsonLd, websiteJsonLd } from "@/lib/seo/json-ld";
 import { AnalyticsConsent } from "@/presentation/components/analytics/analytics-consent";
@@ -12,18 +10,14 @@ import { AudioPlayerProvider } from "@/presentation/providers/audio-player-provi
 import { SmoothScrollProvider } from "@/presentation/providers/smooth-scroll-provider";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
-  const [categories, socialLinks] = await Promise.all([
-    getAllCategories(locale).catch(() => []),
-    getSocialLinks().catch(() => []),
-  ]);
+  const socialLinks = await getSocialLinks().catch(() => []);
 
   return (
     <div className="flex min-h-full flex-col">
       <JsonLd data={jsonLdGraph([organizationJsonLd(socialLinks), websiteJsonLd()])} />
       <SmoothScrollProvider>
         <AudioPlayerProvider>
-          <Header categories={categories} socialLinks={socialLinks} />
+          <Header socialLinks={socialLinks} />
           <main className="flex-1">{children}</main>
           <Footer />
           <BackToTop />

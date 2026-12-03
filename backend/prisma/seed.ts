@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 const FRONTEND_PHOTOS_DIR = path.join(__dirname, "..", "..", "public", "images", "photos");
-const FRONTEND_LOGO = path.join(__dirname, "..", "..", "public", "images", "logotipo_endiama.png");
+const FRONTEND_LOGO = path.join(__dirname, "..", "..", "public", "images", "logotipo_endiama_institucional.png");
 const UPLOAD_ROOT = path.join(__dirname, "..", "uploads");
 const API_BASE_URL = process.env.API_BASE_URL ?? "http://localhost:4000";
 
@@ -313,7 +313,7 @@ async function seedMenu() {
 }
 
 async function seedPartners() {
-  const logoUrl = seedImage("logotipo_endiama.png", "partners", FRONTEND_LOGO);
+  const logoUrl = seedImage("logotipo_endiama_institucional.png", "partners", FRONTEND_LOGO);
   const partners = [
     { name: "SODIAM", logo: logoUrl, order: 0 },
     { name: "Sociedade Mineira de Catoca", logo: logoUrl, order: 1 },

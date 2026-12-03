@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { HiOutlineEye, HiOutlineEyeSlash } from "react-icons/hi2";
 import { ApiError } from "@/infrastructure/api/http-client";
 import { useAdminAuth } from "@/presentation/admin/auth-context";
+import { SITE_LOGO_PATH } from "@/lib/site";
 
 export default function AdminLoginPage() {
   const { login, user, loading } = useAdminAuth();
@@ -45,8 +46,8 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-950 px-4">
       <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
-        <div className="mx-auto mb-6 h-12 w-40 relative">
-          <Image src="/images/logotipo_endiama.png" alt="ENDIAMA" fill sizes="160px" className="object-contain brightness-0 invert" />
+        <div className="mx-auto mb-6 h-16 w-40 relative">
+          <Image src={SITE_LOGO_PATH} alt="ENDIAMA" fill sizes="160px" className="object-contain brightness-0 invert" />
         </div>
         <h1 className="text-center font-heading text-lg font-medium text-white">Painel Administrativo</h1>
         <p className="mt-1 text-center text-xs text-white/50">Sala de Imprensa ENDIAMA E.P.</p>

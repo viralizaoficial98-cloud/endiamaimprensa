@@ -9,6 +9,7 @@ import {
 import { getAllCategories } from "@/application/use-cases/category-use-cases";
 import { getLatestNews } from "@/application/use-cases/news-use-cases";
 import { getSocialLinks } from "@/application/use-cases/social-link-use-cases";
+import { SITE_LOGO_PATH } from "@/lib/site";
 import { Container } from "@/presentation/components/ui/container";
 import { SocialIcons } from "./social-icons";
 import { NewsletterForm } from "@/presentation/components/home/newsletter-form";
@@ -51,12 +52,12 @@ export async function Footer() {
       <Container className="relative py-16 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
-            <div className="relative h-11 w-44">
+            <div className="relative h-16 w-[142px]">
               <Image
-                src="/images/logotipo_endiama.png"
+                src={SITE_LOGO_PATH}
                 alt="ENDIAMA"
                 fill
-                sizes="176px"
+                sizes="142px"
                 className="object-contain object-left brightness-0 invert"
               />
             </div>

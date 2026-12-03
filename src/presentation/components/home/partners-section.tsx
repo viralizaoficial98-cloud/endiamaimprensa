@@ -15,9 +15,9 @@ export function PartnersSection({ partners }: { partners: Partner[] }) {
   const useMarquee = sorted.length > MARQUEE_THRESHOLD;
 
   return (
-    <section className="py-20 sm:py-24">
+    <section aria-label="Empresas Subsidiárias e Participadas" className="py-20 sm:py-24">
       <Container>
-        <SectionHeader eyebrow="Rede" title="Parceiros" description="Instituições e empresas que colaboram com a ENDIAMA E.P." />
+        <SectionHeader eyebrow="Grupo ENDIAMA" title="Empresas Subsidiárias e Participadas" />
       </Container>
 
       {useMarquee ? (

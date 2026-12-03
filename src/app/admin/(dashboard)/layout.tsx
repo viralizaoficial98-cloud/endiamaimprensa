@@ -22,6 +22,7 @@ import {
 import { AdminAuthProvider, useAdminAuth } from "@/presentation/admin/auth-context";
 import { ChangePasswordModal } from "@/presentation/admin/change-password-modal";
 import { cn } from "@/lib/utils";
+import { SITE_LOGO_PATH } from "@/lib/site";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin/dashboard", icon: HiOutlineSquares2X2, permission: "reports.view" },
@@ -33,7 +34,7 @@ const NAV_ITEMS = [
   { label: "Documentos", href: "/admin/documents", icon: HiOutlineDocumentText, permission: "documents.manage" },
   { label: "Áudios", href: "/admin/audios", icon: HiOutlineMusicalNote, permission: "audios.manage" },
   { label: "Eventos", href: "/admin/events", icon: HiOutlineCalendarDays, permission: "events.manage" },
-  { label: "Parceiros", href: "/admin/partners", icon: HiOutlineBuildingOffice2, permission: "settings.manage" },
+  { label: "Subsidiárias e Participadas", href: "/admin/partners", icon: HiOutlineBuildingOffice2, permission: "settings.manage" },
   { label: "Clipping", href: "/admin/clipping", icon: HiOutlineNewspaper, permission: "clipping.manage" },
   { label: "Últimas Notícias", href: "/admin/latest-news", icon: HiBolt, permission: "latestnews.manage" },
   { label: "Utilizadores", href: "/admin/users", icon: HiOutlineUsers, permission: "users.read" },
@@ -72,8 +73,8 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-surface-muted">
       <aside className="flex w-64 shrink-0 flex-col border-r border-border-subtle bg-brand-950 text-white">
         <div className="flex h-16 items-center px-5">
-          <div className="relative h-9 w-32">
-            <Image src="/images/logotipo_endiama.png" alt="ENDIAMA" fill sizes="128px" className="object-contain object-left brightness-0 invert" />
+          <div className="relative h-12 w-32">
+            <Image src={SITE_LOGO_PATH} alt="ENDIAMA" fill sizes="128px" className="object-contain object-left brightness-0 invert" />
           </div>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">

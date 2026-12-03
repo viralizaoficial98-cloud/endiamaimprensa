@@ -41,7 +41,7 @@ export default function AdminPartnersPage() {
     setUploading(true);
     setError(null);
     try {
-      const result = await adminUploadFile("partners", file, form.name || "Parceiro ENDIAMA");
+      const result = await adminUploadFile("partners", file, form.name || "Empresa ENDIAMA");
       setForm((f) => ({ ...f, logo: result.url }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao carregar logótipo.");
@@ -82,16 +82,16 @@ export default function AdminPartnersPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm("Remover este parceiro?")) return;
+    if (!window.confirm("Remover esta empresa?")) return;
     await adminDelete(`/admin/partners/${id}`);
     load();
   }
 
   return (
     <div>
-      <h1 className="font-heading text-2xl font-medium text-foreground">Parceiros</h1>
+      <h1 className="font-heading text-2xl font-medium text-foreground">Empresas Subsidiárias e Participadas</h1>
       <p className="mt-1 text-sm text-foreground/50">
-        Gestão das instituições e empresas parceiras exibidas na secção &quot;Rede&quot; da homepage. Sem logótipo, é
+        Gestão das empresas exibidas na secção &quot;Empresas Subsidiárias e Participadas&quot; da homepage. Sem logótipo, é
         mostrado automaticamente um placeholder profissional com as iniciais do nome.
       </p>
 
@@ -142,7 +142,7 @@ export default function AdminPartnersPage() {
           ) : null}
         </div>
         <button type="submit" disabled={saving} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
-          {saving ? "A criar..." : "Criar Parceiro"}
+          {saving ? "A criar..." : "Criar Empresa"}
         </button>
         {error ? <p className="text-sm text-red-500">{error}</p> : null}
       </form>
@@ -151,7 +151,7 @@ export default function AdminPartnersPage() {
         {loading ? (
           <p className="text-sm text-foreground/40">A carregar...</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-foreground/40">Nenhum parceiro registado ainda.</p>
+          <p className="text-sm text-foreground/40">Nenhuma empresa registada ainda.</p>
         ) : (
           rows
             .sort((a, b) => a.order - b.order)

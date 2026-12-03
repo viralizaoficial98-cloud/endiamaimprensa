@@ -41,7 +41,7 @@ partnersAdminRouter.post(
   asyncHandler(async (req, res) => {
     const partner = await prisma.partner.create({ data: req.body });
     await recordAudit({ req, action: "CREATE", module: "partners", entity: "Partner", entityId: partner.id });
-    created(res, partner, "Parceiro criado com sucesso.");
+    created(res, partner, "Empresa criada com sucesso.");
   })
 );
 partnersAdminRouter.patch(
@@ -50,7 +50,7 @@ partnersAdminRouter.patch(
   asyncHandler(async (req, res) => {
     const partner = await prisma.partner.update({ where: { id: req.params.id }, data: req.body });
     await recordAudit({ req, action: "UPDATE", module: "partners", entity: "Partner", entityId: partner.id });
-    ok(res, partner, "Parceiro actualizado com sucesso.");
+    ok(res, partner, "Empresa actualizada com sucesso.");
   })
 );
 partnersAdminRouter.delete(
@@ -58,6 +58,6 @@ partnersAdminRouter.delete(
   asyncHandler(async (req, res) => {
     await prisma.partner.delete({ where: { id: req.params.id } });
     await recordAudit({ req, action: "DELETE", module: "partners", entity: "Partner", entityId: req.params.id });
-    ok(res, null, "Parceiro removido com sucesso.");
+    ok(res, null, "Empresa removida com sucesso.");
   })
 );

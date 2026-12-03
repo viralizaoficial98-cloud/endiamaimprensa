@@ -5,26 +5,25 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { HiBars3, HiChevronDown, HiOutlineMagnifyingGlass, HiOutlineShieldCheck, HiXMark } from "react-icons/hi2";
-import type { Category, SocialLink } from "@/domain/entities";
+import type { SocialLink } from "@/domain/entities";
+import { SITE_LOGO_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { SearchModal } from "@/presentation/components/search/search-modal";
 import { SocialIcons } from "./social-icons";
-import { buildMegaMenuCategories, getPrimaryNavLinks } from "./nav-config";
+import { getPrimaryNavItems, isActiveItem, isActivePath, type NavItem } from "./nav-config";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeToggle } from "./theme-toggle";
 
-export function Header({ categories, socialLinks }: { categories: Category[]; socialLinks: SocialLink[] }) {
-  const megaMenuCategories = buildMegaMenuCategories(categories);
+export function Header({ socialLinks }: { socialLinks: SocialLink[] }) {
   const [scrolled, setScrolled] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
   const t = useTranslations();
   const locale = useLocale();
-  const primaryNavLinks = getPrimaryNavLinks(t);
+  const primaryNavItems = getPrimaryNavItems(t);
   const todayLabel = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pt-AO", {
     day: "2-digit",
     month: "long",
@@ -43,7 +42,6 @@ export function Header({ categories, socialLinks }: { categories: Category[]; so
 
   useEffect(() => {
     setMobileOpen(false);
-    setMegaOpen(false);
   }, [pathname]);
 
   const hasDarkHero = pathname === "/" || pathname.startsWith("/noticia/") || pathname.startsWith("/categoria/");
@@ -83,85 +81,36 @@ export function Header({ categories, socialLinks }: { categories: Category[]; so
 
         {/* Camada 2 — navegação principal */}
         <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link href="/" className="group relative flex items-center gap-3">
-            <div className="relative h-10 w-36 sm:h-11 sm:w-40">
+          {/* The logo is the way back to the home page (there is no "Início" menu item). */}
+          <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className="group relative flex shrink-0 items-center gap-3">
+            <div className="relative h-[52px] w-[116px] sm:h-[58px] sm:w-[129px]">
               <Image
-                src="/images/logotipo_endiama.png"
+                src={SITE_LOGO_PATH}
                 alt="ENDIAMA - Empresa Nacional de Diamantes de Angola"
                 fill
-                sizes="160px"
+                priority
+                sizes="130px"
                 className={cn("object-contain object-left transition-all duration-500", !solid && "brightness-0 invert")}
               />
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-5 xl:flex xl:gap-6">
-            {primaryNavLinks.map((link) => {
-              const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
-              return (
+          <nav aria-label={t("nav.menu")} className="hidden items-center gap-5 xl:flex 2xl:gap-7">
+            {primaryNavItems.map((item) =>
+              item.children ? (
+                <NavDropdown key={item.href} item={item} pathname={pathname} solid={solid} />
+              ) : (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    "group relative py-2 text-sm font-medium transition-colors",
-                    solid ? "text-foreground/80 hover:text-brand-600" : "text-white/90 hover:text-white"
-                  )}
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
+                  className={cn(navItemClass(solid, isActivePath(pathname, item.href)), "group")}
                 >
-                  {link.label}
-                  <span
-                    className={cn(
-                      "absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-300 group-hover:scale-x-100",
-                      active && "scale-x-100"
-                    )}
-                  />
+                  {item.label}
+                  <ActiveUnderline active={isActivePath(pathname, item.href)} />
                 </Link>
-              );
-            })}
-
-            <div className="relative" onMouseEnter={() => setMegaOpen(true)} onMouseLeave={() => setMegaOpen(false)}>
-              <button
-                type="button"
-                className={cn(
-                  "group relative flex items-center gap-1 py-2 text-sm font-medium transition-colors",
-                  solid ? "text-foreground/80 hover:text-brand-600" : "text-white/90 hover:text-white"
-                )}
-              >
-                {t("nav.categories")}
-                <span
-                  className={cn(
-                    "absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-300 group-hover:scale-x-100",
-                    megaOpen && "scale-x-100"
-                  )}
-                />
-              </button>
-
-              <AnimatePresence>
-                {megaOpen ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 12 }}
-                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                    className="glass absolute left-1/2 top-full mt-3 w-[560px] -translate-x-1/2 rounded-2xl border border-border-subtle p-6 shadow-2xl"
-                  >
-                    <div className="grid grid-cols-2 gap-x-8 gap-y-4">
-                      {megaMenuCategories.map((category) => (
-                        <Link
-                          key={category.href}
-                          href={category.href}
-                          className="group/item rounded-xl p-2 transition-colors hover:bg-brand-600/5"
-                        >
-                          <p className="font-heading text-sm font-medium text-foreground transition-colors group-hover/item:text-brand-600 dark:group-hover/item:text-brand-400">
-                            {category.label}
-                          </p>
-                          <p className="mt-1 line-clamp-1 text-xs text-foreground/50">{category.description}</p>
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-            </div>
+              )
+            )}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -197,7 +146,7 @@ export function Header({ categories, socialLinks }: { categories: Category[]; so
         </div>
       </header>
 
-      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} megaMenuCategories={megaMenuCategories} socialLinks={socialLinks} />
+      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} pathname={pathname} socialLinks={socialLinks} />
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
@@ -206,17 +155,22 @@ export function Header({ categories, socialLinks }: { categories: Category[]; so
 function MobileMenu({
   open,
   onClose,
-  megaMenuCategories,
+  pathname,
   socialLinks,
 }: {
   open: boolean;
   onClose: () => void;
-  megaMenuCategories: ReturnType<typeof buildMegaMenuCategories>;
+  pathname: string;
   socialLinks: SocialLink[];
 }) {
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const t = useTranslations();
-  const primaryNavLinks = getPrimaryNavLinks(t);
+  const primaryNavItems = getPrimaryNavItems(t);
+  // Galeria starts expanded when the visitor is already on one of its pages.
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  useEffect(() => {
+    if (open) setOpenGroup(primaryNavItems.find((item) => item.children && isActiveItem(pathname, item))?.href ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   return (
     <AnimatePresence>
@@ -250,48 +204,75 @@ function MobileMenu({
                 </button>
               </div>
             </div>
-            <nav className="flex flex-col gap-1">
-              {primaryNavLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-lg px-3 py-3 text-base font-medium text-foreground/80 transition-colors hover:bg-brand-600/5 hover:text-brand-600"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <button
-                type="button"
-                onClick={() => setCategoriesOpen((v) => !v)}
-                aria-expanded={categoriesOpen}
-                className="flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium text-foreground/80 transition-colors hover:bg-brand-600/5 hover:text-brand-600"
-              >
-                {t("nav.categories")}
-                <HiChevronDown className={cn("size-4 transition-transform duration-300", categoriesOpen && "rotate-180")} />
-              </button>
-              <AnimatePresence initial={false}>
-                {categoriesOpen ? (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="overflow-hidden pl-3"
-                  >
-                    <div className="flex flex-col gap-1 py-1">
-                      {megaMenuCategories.map((category) => (
-                        <Link
-                          key={category.href}
-                          href={category.href}
-                          className="rounded-lg px-3 py-2 text-sm text-foreground/70 transition-colors hover:bg-brand-600/5 hover:text-brand-600"
+            <nav aria-label={t("nav.menu")} className="flex flex-col gap-1">
+              {primaryNavItems.map((item) => {
+                if (!item.children) {
+                  const active = isActivePath(pathname, item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onClose}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(mobileLinkClass, active && "bg-brand-600/5 text-brand-600 dark:text-brand-400")}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                }
+                const expanded = openGroup === item.href;
+                const panelId = `mobile-nav-${item.href.replace(/\W/g, "")}`;
+                return (
+                  <div key={item.href}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenGroup(expanded ? null : item.href)}
+                      aria-expanded={expanded}
+                      aria-controls={panelId}
+                      className={cn(
+                        mobileLinkClass,
+                        "flex w-full items-center justify-between text-left",
+                        isActiveItem(pathname, item) && "text-brand-600 dark:text-brand-400"
+                      )}
+                    >
+                      {item.label}
+                      <HiChevronDown aria-hidden className={cn("size-4 transition-transform duration-300", expanded && "rotate-180")} />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {expanded ? (
+                        <motion.ul
+                          id={panelId}
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: "easeOut" }}
+                          className="overflow-hidden pl-3"
                         >
-                          {category.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
+                          {item.children.map((child) => {
+                            const active = isActivePath(pathname, child.href);
+                            return (
+                              <li key={child.href} className="py-0.5">
+                                <Link
+                                  href={child.href}
+                                  onClick={onClose}
+                                  aria-current={active ? "page" : undefined}
+                                  className={cn(
+                                    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium text-foreground/70 transition-colors hover:bg-brand-600/5 hover:text-brand-600",
+                                    active && "bg-brand-600/5 text-brand-600 dark:text-brand-400"
+                                  )}
+                                >
+                                  <span aria-hidden className={cn("size-1.5 rounded-full bg-current opacity-40", active && "opacity-100")} />
+                                  {child.label}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </motion.ul>
+                      ) : null}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
             </nav>
             <div className="mt-6 flex flex-col gap-4 border-t border-border-subtle pt-6">
               <div className="flex items-center justify-between">
@@ -311,5 +292,158 @@ function MobileMenu({
         </>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+const mobileLinkClass =
+  "rounded-lg px-3 py-3 text-base font-medium text-foreground/80 transition-colors hover:bg-brand-600/5 hover:text-brand-600";
+
+function navItemClass(solid: boolean, active: boolean) {
+  return cn(
+    "relative inline-flex items-center gap-1 whitespace-nowrap py-2 text-[15px] font-medium tracking-[-0.005em] transition-colors 2xl:text-base",
+    solid
+      ? cn("hover:text-brand-600 dark:hover:text-brand-400", active ? "text-brand-600 dark:text-brand-400" : "text-foreground/80")
+      : cn("hover:text-white", active ? "text-white" : "text-white/90")
+  );
+}
+
+function ActiveUnderline({ active }: { active: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-300 group-hover:scale-x-100",
+        active && "scale-x-100"
+      )}
+    />
+  );
+}
+
+/**
+ * Disclosure-style submenu (WAI-ARIA navigation pattern): opens on mouse hover,
+ * on click/tap and from the keyboard (Enter/Space/ArrowDown); closes on Escape,
+ * outside click, focus leaving it, mouse leaving it and after a link is chosen.
+ */
+function NavDropdown({ item, pathname, solid }: { item: NavItem; pathname: string; solid: boolean }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const lastPointer = useRef<string | null>(null);
+  const panelId = useId();
+  const active = isActiveItem(pathname, item);
+  const children = item.children ?? [];
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: PointerEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
+  function focusLink(index: number) {
+    const links = rootRef.current?.querySelectorAll<HTMLAnchorElement>("[data-submenu-link]");
+    if (!links?.length) return;
+    links[(index + links.length) % links.length].focus();
+  }
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      setOpen(false);
+      buttonRef.current?.focus();
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const links = Array.from(rootRef.current?.querySelectorAll<HTMLAnchorElement>("[data-submenu-link]") ?? []);
+    const current = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (!open) {
+      setOpen(true);
+      requestAnimationFrame(() => focusLink(event.key === "ArrowDown" ? 0 : -1));
+      return;
+    }
+    focusLink(current === -1 ? (event.key === "ArrowDown" ? 0 : -1) : current + (event.key === "ArrowDown" ? 1 : -1));
+  }
+
+  return (
+    <div
+      ref={rootRef}
+      className="relative"
+      onPointerEnter={(event) => event.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && setOpen(false)}
+      onBlur={(event) => {
+        if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+      onKeyDown={onKeyDown}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onPointerDown={(event) => {
+          lastPointer.current = event.pointerType;
+        }}
+        onClick={() => {
+          // With a mouse the panel is already open from hovering: a click must
+          // not toggle it shut. Touch and keyboard (Enter/Space) toggle.
+          if (lastPointer.current === "mouse") setOpen(true);
+          else setOpen((value) => !value);
+          lastPointer.current = null;
+        }}
+        className={cn(navItemClass(solid, active), "group")}
+      >
+        {item.label}
+        <HiChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-300", open && "rotate-180")} />
+        <ActiveUnderline active={active || open} />
+      </button>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            id={panelId}
+            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            // pt-3 keeps the hover area continuous between the button and the panel.
+            className="absolute left-1/2 top-full z-10 -translate-x-1/2 pt-3"
+          >
+            <ul className="glass min-w-[210px] rounded-2xl border border-border-subtle p-2 shadow-2xl">
+              {children.map((child) => {
+                const childActive = isActivePath(pathname, child.href);
+                return (
+                  <li key={child.href}>
+                    <Link
+                      data-submenu-link
+                      href={child.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={childActive ? "page" : undefined}
+                      className={cn(
+                        "group/sub flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-foreground/80 outline-none transition-all duration-200 hover:bg-brand-600/5 hover:pl-4 hover:text-brand-600 focus-visible:bg-brand-600/5 focus-visible:text-brand-600 dark:hover:text-brand-400",
+                        childActive && "bg-brand-600/10 text-brand-600 dark:text-brand-400"
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "size-1.5 rounded-full bg-current opacity-40 transition-opacity group-hover/sub:opacity-100",
+                          childActive && "opacity-100"
+                        )}
+                      />
+                      {child.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
   );
 }
