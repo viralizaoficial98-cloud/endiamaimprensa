@@ -6,7 +6,7 @@ import { breadcrumbJsonLd, jsonLdGraph } from "@/lib/seo/json-ld";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { JsonLd } from "@/presentation/components/seo/json-ld";
 import { getNewsByCategory } from "@/application/use-cases/news-use-cases";
-import { getAllCategories, getCategoryBySlug } from "@/application/use-cases/category-use-cases";
+import { getCategoryBySlug } from "@/application/use-cases/category-use-cases";
 import { getCategoryHeroPhoto } from "@/presentation/lib/category-hero-photo";
 import { NewsCard } from "@/presentation/components/ui/news-card";
 import { Container } from "@/presentation/components/ui/container";
@@ -14,11 +14,6 @@ import { RevealGroup, Reveal } from "@/presentation/components/ui/reveal";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  const categories = await getAllCategories();
-  return categories.map((category) => ({ slug: category.slug }));
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {

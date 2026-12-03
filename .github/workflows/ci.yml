@@ -1,0 +1,157 @@
+# CI da Sala de Imprensa ENDIAMA.
+#
+# Corre em cada push e pull request. NÃO publica em produção: o GitHub
+# Actions não tem acesso à rede interna nem à base de dados do servidor.
+# A publicação (cópia de segurança, publicação, health checks, validação de
+# rotas e rollback) é feita no servidor pelo scripts/deploy-cpanel.sh, que
+# volta a compilar e a verificar a mesma versão antes de a pôr no ar.
+name: CI
+
+on:
+  push:
+    branches: [main, "fix/**", "feat/**", "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Mesma versão do servidor cPanel.
+  NODE_VERSION: "20.20.2"
+  # Valores PÚBLICOS de produção (não são segredos): o build inclui-os no
+  # JavaScript enviado aos navegadores.
+  NEXT_PUBLIC_SITE_URL: https://www.novo.endiamaimprensa.com
+  NEXT_PUBLIC_API_URL: https://www.novo.endiamaimprensa.com/api
+  NEXT_PUBLIC_BACKEND_URL: https://www.novo.endiamaimprensa.com
+  # O build não precisa da API (as páginas dinâmicas são renderizadas a
+  # pedido); um endereço inacessível garante que não depende dela.
+  INTERNAL_API_URL: http://127.0.0.1:9/api
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 1. Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: 2. Instalação reproduzível (npm ci)
+        run: npm ci
+
+      - name: Auditoria de dependências (informativa)
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: 3. TypeScript
+        run: npm run typecheck
+
+      - name: 4. Lint
+        run: npm run lint
+
+      - name: 6. Build do frontend
+        run: npm run build
+
+      - name: Sem endereços internos no JavaScript público
+        run: |
+          if grep -rEl '127\.0\.0\.1|localhost:4000|localhost:5180' .next/static; then
+            echo "::error::O JavaScript enviado aos navegadores contém um endereço interno."
+            exit 1
+          fi
+          test -f .next/standalone/server.js
+
+      - name: 8. Artefacto (build standalone)
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-standalone-${{ github.sha }}
+          path: |
+            .next/standalone
+            !.next/standalone/node_modules/.cache
+          include-hidden-files: true
+          retention-days: 7
+
+  backend:
+    name: Backend (Express + Prisma)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: 1. Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: 2. Instalação reproduzível (npm ci)
+        run: npm ci
+
+      - name: 3. TypeScript
+        run: npx tsc --noEmit
+
+      - name: 5. Testes
+        run: npm test
+
+      - name: Esquema Prisma válido
+        run: npx prisma validate
+        env:
+          DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci
+
+      - name: 7. Build do backend
+        run: npm run build
+
+      - name: 8. Artefacto (dist)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-dist-${{ github.sha }}
+          path: backend/dist
+          retention-days: 7
+
+  cpanel:
+    name: 9. Compatibilidade cPanel (gateway, .htaccess, scripts)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: PHP CLI com curl
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq php-cli php-curl shellcheck >/dev/null
+          php -v
+          php -m | grep -qi '^curl$'
+
+      - name: Sintaxe do gateway PHP
+        run: php -l deploy/cpanel/public_html/endiama-gateway.php
+
+      - name: .htaccess sem flags [P]
+        run: bash scripts/cpanel/tests/htaccess-check.sh
+
+      - name: Testes do gateway (encaminhamento, cabeçalhos, uploads, erros)
+        run: node --test scripts/cpanel/tests/*.test.mjs
+
+      - name: Scripts de deploy (bash -n + shellcheck)
+        env:
+          LC_ALL: C.UTF-8
+        run: |
+          for f in scripts/deploy-cpanel.sh scripts/cpanel/watchdog.sh scripts/cpanel/lib/common.sh; do
+            bash -n "$f"
+          done
+          shellcheck -x -P SCRIPTDIR -S warning scripts/deploy-cpanel.sh scripts/cpanel/watchdog.sh
+          node --check scripts/cpanel/lib/proc.js

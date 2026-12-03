@@ -1,0 +1,43 @@
+# BEGIN ENDIAMA-GATEWAY
+# Gerido por scripts/deploy-cpanel.sh — as alterações manuais dentro deste
+# bloco são substituídas no próximo deploy. Não usa a flag [P] (proxy), que o
+# Apache desta conta recusa em .htaccess (EA4-418): os pedidos que não
+# correspondem a um ficheiro real são reescritos para endiama-gateway.php.
+
+Options -Indexes
+DirectoryIndex disabled
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Validação de certificados (AutoSSL / DCV) — nunca redireccionar nem reescrever.
+RewriteRule ^\.well-known/ - [L]
+
+# Domínio canónico: https://{{CANONICAL_HOST}} (HTTP e domínio sem www → 301).
+RewriteCond %{HTTP_HOST} ^{{ALT_HOST_REGEX}}$ [NC,OR]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://{{CANONICAL_HOST}}%{REQUEST_URI} [R=301,L]
+
+# Ficheiros internos do gateway e ficheiros ocultos nunca são servidos.
+RewriteRule (^|/)\. - [F,L]
+
+# O PHP-FPM não recebe o cabeçalho Authorization (sessões do painel admin)
+# sem esta linha.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Tudo o que não é um ficheiro real (ex.: /_next/static copiado pelo deploy)
+# segue para os serviços Node.js através do gateway.
+RewriteCond %{REQUEST_URI} !^/endiama-gateway\.php$
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ endiama-gateway.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+# Ficheiros com hash no nome: podem ficar em cache um ano.
+<If "%{REQUEST_URI} =~ m#^/_next/static/#">
+Header set Cache-Control "public, max-age=31536000, immutable"
+</If>
+{{ROBOTS_BLOCK}}
+</IfModule>
+# END ENDIAMA-GATEWAY

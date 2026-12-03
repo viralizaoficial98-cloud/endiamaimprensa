@@ -79,3 +79,6 @@ logs/
 # local AI-assistant tooling state — not part of the application
 .claude/
 
+
+# Prisma migrations must be versioned (the *.sql rule above would hide them).
+!backend/prisma/migrations/**/*.sql

@@ -1,4 +1,17 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+/**
+ * Two addresses for the same API:
+ *  - In the browser: NEXT_PUBLIC_API_URL, the public address (inlined at build).
+ *  - On the server (SSR, route handlers, sitemaps, build): INTERNAL_API_URL,
+ *    e.g. http://127.0.0.1:4000/api, so the Next server talks to the backend
+ *    directly instead of looping out through the public domain and Apache.
+ *    It is not a NEXT_PUBLIC_ variable, so it is never inlined into browser
+ *    JavaScript, and it is read at runtime (no rebuild needed to change it).
+ */
+function resolveApiBaseUrl(): string {
+  const publicUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+  if (typeof window !== "undefined") return publicUrl;
+  return process.env.INTERNAL_API_URL?.trim() || publicUrl;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -50,7 +63,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   const tag = deriveCacheTag(path);
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`${resolveApiBaseUrl()}${path}`, {
       ...init,
       headers: { "Content-Type": "application/json", ...init?.headers },
       next: { revalidate: 60, ...(tag ? { tags: [tag] } : {}), ...(init as { next?: { revalidate?: number; tags?: string[] } })?.next },
@@ -83,7 +96,7 @@ export async function apiPost<T>(path: string, body?: unknown, init?: RequestIni
 
 export async function apiGetPaginated<T>(path: string, init?: RequestInit): Promise<{ data: T[]; pagination: PaginationMeta }> {
   const tag = deriveCacheTag(path);
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${resolveApiBaseUrl()}${path}`, {
     ...init,
     method: "GET",
     headers: { "Content-Type": "application/json", ...init?.headers },

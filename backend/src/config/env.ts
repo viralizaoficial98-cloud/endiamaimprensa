@@ -12,6 +12,10 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   isProduction: process.env.NODE_ENV === "production",
   port: Number(process.env.PORT ?? 4000),
+  // Interface to listen on. 0.0.0.0 (default, previous behaviour) exposes the
+  // port on every interface; behind the cPanel PHP gateway set HOST=127.0.0.1
+  // so the API is reachable only through the gateway on the same machine.
+  host: process.env.HOST?.trim() || "0.0.0.0",
 
   databaseUrl: required("DATABASE_URL"),
 

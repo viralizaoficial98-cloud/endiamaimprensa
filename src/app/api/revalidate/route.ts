@@ -26,7 +26,7 @@ import { NextResponse } from "next/server";
  *     path is intentionally never given this secret.
  */
 // Known production host as a fixed backstop — the cPanel deployment sits
-// behind an Apache reverse proxy (see DEPLOY_CPANEL.md) whose exact
+// behind an Apache reverse proxy (see DEPLOY-CPANEL.md) whose exact
 // X-Forwarded-Host/Host forwarding behaviour hasn't been verified against
 // the live server from here. Without this, a proxy that doesn't forward the
 // original Host would make every legitimate same-origin admin call fail the

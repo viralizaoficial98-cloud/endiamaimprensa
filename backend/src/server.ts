@@ -15,8 +15,8 @@ async function main() {
 
   const app = createApp();
 
-  const server = app.listen(env.port, "0.0.0.0", () => {
-    logger.info(`ENDIAMA Notícias API a correr em http://0.0.0.0:${env.port}`);
+  const server = app.listen(env.port, env.host, () => {
+    logger.info(`ENDIAMA Notícias API a correr em http://${env.host}:${env.port}`);
     logger.info(`Documentação Swagger disponível em ${env.apiBaseUrl}/api/docs`);
   });
 
@@ -28,7 +28,13 @@ async function main() {
     throw error;
   });
 
-  const scheduledTasks = startScheduledJobs();
+  // DISABLE_SCHEDULED_JOBS=1 is set only for the short-lived pre-release
+  // verification instance started by scripts/deploy-cpanel.sh, so it never
+  // runs the cron jobs (scheduled publishing, newsletter sending) in parallel
+  // with the live instance.
+  const jobsDisabled = process.env.DISABLE_SCHEDULED_JOBS === "1";
+  if (jobsDisabled) logger.info("Tarefas agendadas desactivadas (DISABLE_SCHEDULED_JOBS=1).");
+  const scheduledTasks = jobsDisabled ? [] : startScheduledJobs();
 
   /** Stops accepting new connections, stops cron (so nothing starts a new DB
    * write after this point), then disconnects Prisma — in that order, so an

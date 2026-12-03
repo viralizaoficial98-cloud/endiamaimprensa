@@ -30,7 +30,7 @@
 | Backend | Express 4 + Prisma 6 + MySQL, Helmet, CORS restrito, compression, rate-limit, JWT + refresh token, Zod, `xss` | Rotas separadas `/api/public/*` e `/api/admin/*`. |
 | Imagens | Upload → `sharp` converte para **WebP** (máx. 1920px) + miniatura 400px; frontend usa `next/image` com AVIF/WebP | Bom. |
 | Cache | `fetch` com `revalidate: 60` + **tags por recurso**; `/api/revalidate` (POST, mesma origem ou segredo) chamado pelo admin após cada mutação | Bom — reaproveitável para o sitemap. |
-| Alojamento | cPanel, 2 apps Node (frontend + backend) atrás de Apache | Ver `DEPLOY_CPANEL.md`. |
+| Alojamento | cPanel, 2 apps Node (frontend + backend) atrás de Apache | Ver `DEPLOY-CPANEL.md`. |
 
 ### Funcionalidades editoriais que **já existem** (não serão recriadas)
 - Modelo `News` já tem campos SEO: `seoTitle`, `seoDescription`, `seoKeywords`, `canonicalUrl`, `ogTitle`, `ogDescription`, `ogImage`, `robotsIndex`, `robotsFollow` — e o backend já os grava e devolve na API pública. **O frontend ignora-os** (o mapper descarta-os).

@@ -6,7 +6,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/site";
 import { getCommentsByNewsId } from "@/application/use-cases/comment-use-cases";
 import { getLatestDocuments } from "@/application/use-cases/document-use-cases";
-import { getAdjacentNews, getLatestNews, getNewsBySlug, getRelatedNews } from "@/application/use-cases/news-use-cases";
+import { getAdjacentNews, getNewsBySlug, getRelatedNews } from "@/application/use-cases/news-use-cases";
 import { getAllVideos } from "@/application/use-cases/video-use-cases";
 import { ArticleBody } from "@/presentation/components/article/article-body";
 import { ArticleGallery } from "@/presentation/components/article/article-gallery";
@@ -27,11 +27,6 @@ import { VideoCard } from "@/presentation/components/video/video-card";
 
 interface NewsArticlePageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  const newsList = await getLatestNews(500);
-  return newsList.map((news) => ({ slug: news.slug }));
 }
 
 export async function generateMetadata({ params }: NewsArticlePageProps): Promise<Metadata> {

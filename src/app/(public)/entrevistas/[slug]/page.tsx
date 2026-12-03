@@ -6,7 +6,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/site";
 import { JsonLd } from "@/presentation/components/seo/json-ld";
 import { HiOutlineMicrophone, HiOutlineVideoCamera } from "react-icons/hi2";
-import { getInterviewBySlug, getLatestInterviews } from "@/application/use-cases/interview-use-cases";
+import { getInterviewBySlug } from "@/application/use-cases/interview-use-cases";
 import { ArticleBody } from "@/presentation/components/article/article-body";
 import { CategoryBadge } from "@/presentation/components/ui/category-badge";
 import { Container } from "@/presentation/components/ui/container";
@@ -16,11 +16,6 @@ import { ShareButton } from "@/presentation/components/ui/share-button";
 
 interface InterviewPageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  const interviews = await getLatestInterviews(50);
-  return interviews.map((interview) => ({ slug: interview.slug }));
 }
 
 export async function generateMetadata({ params }: InterviewPageProps): Promise<Metadata> {
