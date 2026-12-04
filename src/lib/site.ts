@@ -28,9 +28,22 @@ export const SITE_NAME = "ENDIAMA Notícias";
 /** Official short name of the organisation, as already used across the portal. */
 export const ORGANIZATION_NAME = "ENDIAMA E.P.";
 export const ORGANIZATION_LEGAL_NAME = "Empresa Nacional de Diamantes de Angola, E.P.";
-export const SITE_LOGO_PATH = "/images/logotipo_endiama_institucional.png";
-/** Institutional share image for pages that have no image of their own. Keep width/height equal to the logo file's real size when it is replaced. */
-export const DEFAULT_OG_IMAGE = { url: SITE_LOGO_PATH, width: 692, height: 312 } as const;
+/**
+ * Official ENDIAMA E.P. logo — the ONLY institutional logo file of the portal.
+ * Rendered through <EndiamaLogo> (presentation/components/brand). To replace
+ * it, overwrite this file and update SITE_LOGO_SIZE with its real pixel size.
+ */
+export const SITE_LOGO_PATH = "/images/logotipo_endiama_institucional.webp";
+export const SITE_LOGO_SIZE = { width: 696, height: 316 } as const;
+/** Institutional symbol (the "ED" oval) extracted from the logo — app icons and small avatars. */
+export const SITE_SYMBOL_PATH = "/images/endiama-simbolo.png";
+/**
+ * Institutional share image for pages that have no image of their own: the
+ * official logo centred on white at 1200×630 (the size social networks expect;
+ * a transparent image is shown on black by some of them). The logo sits inside
+ * the central 630×630 square, so square crops (Twitter "summary") keep it whole.
+ */
+export const DEFAULT_OG_IMAGE = { url: "/images/og-endiama.png", width: 1200, height: 630 } as const;
 export const SITE_LOCALE = "pt_AO";
 export const SITE_LANGUAGE = "pt";
 

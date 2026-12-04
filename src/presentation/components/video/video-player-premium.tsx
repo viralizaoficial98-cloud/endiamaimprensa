@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { HiPlay } from "react-icons/hi2";
 import type { Video } from "@/domain/entities";
 import { formatCompactNumber, formatDate, formatDuration } from "@/lib/format";
-import { SITE_LOGO_PATH } from "@/lib/site";
+import { EndiamaSymbol } from "@/presentation/components/brand/endiama-logo";
 
 const EMBED_SRC: Partial<Record<Video["videoType"], (id: string) => string>> = {
   YOUTUBE: (id) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,
@@ -71,8 +71,8 @@ export function VideoPlayerPremium({ video }: { video: Video }) {
       </div>
 
       <div className="mt-6 flex items-start gap-4">
-        <div className="relative size-12 shrink-0 overflow-hidden rounded-full">
-          <Image src={SITE_LOGO_PATH} alt="ENDIAMA" fill sizes="48px" className="object-contain p-1" />
+        <div className="size-12 shrink-0 overflow-hidden rounded-full bg-white p-1.5 ring-1 ring-border-subtle">
+          <EndiamaSymbol />
         </div>
         <div>
           <h2 className="font-heading text-xl font-medium text-foreground sm:text-2xl">{video.title}</h2>

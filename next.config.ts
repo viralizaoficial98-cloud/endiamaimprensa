@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -50,7 +51,19 @@ const nextConfig: NextConfig = {
   // still need copying into .next/standalone after build — see the
   // "postbuild" npm script.
   output: "standalone",
+  // Pin the tracing root to THIS folder. Otherwise Next.js picks the folder of
+  // any package-lock.json found higher up (e.g. one left in the cPanel home
+  // directory) as the "workspace root", and writes the server to
+  // .next/standalone/<path>/server.js instead of .next/standalone/server.js —
+  // the build reports all pages generated but the expected server.js is missing.
+  outputFileTracingRoot: path.join(__dirname),
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // Previous logo file (removed): keeps old shares/caches pointing at the official logo.
+      { source: "/images/logotipo_endiama_institucional.png", destination: "/images/logotipo_endiama_institucional.webp", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY_HEADERS },

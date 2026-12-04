@@ -11,11 +11,11 @@ import type {
 import { resolveMediaUrl } from "@/lib/media";
 import {
   absoluteUrl,
-  DEFAULT_OG_IMAGE,
   ORGANIZATION_LEGAL_NAME,
   ORGANIZATION_NAME,
   plainText,
   SITE_LOGO_PATH,
+  SITE_LOGO_SIZE,
   SITE_NAME,
   SITE_URL,
   truncate,
@@ -64,7 +64,7 @@ export function organizationJsonLd(socialLinks: SocialLink[] = []): JsonLdNode {
     name: ORGANIZATION_NAME,
     legalName: ORGANIZATION_LEGAL_NAME,
     url: SITE_URL,
-    logo: { "@type": "ImageObject", url: absoluteUrl(SITE_LOGO_PATH), width: DEFAULT_OG_IMAGE.width, height: DEFAULT_OG_IMAGE.height },
+    logo: { "@type": "ImageObject", url: absoluteUrl(SITE_LOGO_PATH), width: SITE_LOGO_SIZE.width, height: SITE_LOGO_SIZE.height },
     // Official profiles managed in the admin "Redes sociais" module; WhatsApp
     // links are contact channels, not profiles, so they are left out.
     sameAs: socialLinks.filter((link) => link.platform !== "WHATSAPP" && /^https?:\/\//.test(link.url)).map((link) => link.url),

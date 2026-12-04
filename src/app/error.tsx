@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { EndiamaLogo } from "@/presentation/components/brand/endiama-logo";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -9,6 +10,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
 
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
+      <EndiamaLogo size="page" className="mb-8" />
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">ENDIAMA Notícias</p>
       <h1 className="mt-3 font-heading text-2xl font-medium text-foreground sm:text-3xl">Não foi possível carregar esta página</h1>
       <p className="mt-3 max-w-md text-sm text-foreground/60">

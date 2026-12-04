@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,7 +21,7 @@ import {
 import { AdminAuthProvider, useAdminAuth } from "@/presentation/admin/auth-context";
 import { ChangePasswordModal } from "@/presentation/admin/change-password-modal";
 import { cn } from "@/lib/utils";
-import { SITE_LOGO_PATH } from "@/lib/site";
+import { EndiamaLogo } from "@/presentation/components/brand/endiama-logo";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin/dashboard", icon: HiOutlineSquares2X2, permission: "reports.view" },
@@ -63,7 +62,8 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-foreground/50">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background text-sm text-foreground/50">
+        <EndiamaLogo size="loading" className="animate-pulse" />
         A carregar...
       </div>
     );
@@ -72,10 +72,10 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-surface-muted">
       <aside className="flex w-64 shrink-0 flex-col border-r border-border-subtle bg-brand-950 text-white">
-        <div className="flex h-16 items-center px-5">
-          <div className="relative h-12 w-32">
-            <Image src={SITE_LOGO_PATH} alt="ENDIAMA" fill sizes="128px" className="object-contain object-left brightness-0 invert" />
-          </div>
+        <div className="flex h-20 items-center px-5">
+          <Link href="/admin/dashboard" aria-label="Painel — início">
+            <EndiamaLogo size="sidebar" surface="dark" />
+          </Link>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">
           {NAV_ITEMS.filter((item) => hasPermission(item.permission)).map((item) => {

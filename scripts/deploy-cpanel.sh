@@ -122,6 +122,23 @@ preflight() {
   [[ -n "$(env_get "$APP_HOME/backend/.env" DATABASE_URL)" ]] || die "DATABASE_URL em falta em backend/.env."
   ok "Ficheiros .env presentes; endereços públicos válidos."
 
+  # Um package-lock.json numa pasta acima do projecto fazia o Next.js usar essa
+  # pasta como raiz e escrever o server.js fora de .next/standalone/. O
+  # next.config.ts fixa agora a raiz; fica o aviso para limpeza.
+  local dir f
+  local -A seen=()
+  for dir in "$(dirname "$APP_HOME")" "$(dirname "$DEPLOY_ROOT")"; do
+    while [[ "$dir" != "/" && -n "$dir" && -z "${seen[$dir]:-}" ]]; do
+      seen[$dir]=1
+      for f in package-lock.json yarn.lock pnpm-lock.yaml; do
+        if [[ -f "$dir/$f" ]]; then
+          warn "Existe $dir/$f fora do projecto (não é usado por este deploy; pode ser removido depois de confirmar que não pertence a outra aplicação)."
+        fi
+      done
+      dir="$(dirname "$dir")"
+    done
+  done
+
   [[ -d "$APP_HOME/backend/uploads" ]] || die "Falta $APP_HOME/backend/uploads (ficheiros carregados)."
 
   if [[ -n "$(git -C "$APP_HOME" status --porcelain --untracked-files=no)" ]]; then

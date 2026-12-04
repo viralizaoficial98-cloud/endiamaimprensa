@@ -3,7 +3,7 @@ import { Sora } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { ThemeProvider } from "@/presentation/providers/theme-provider";
-import { DEFAULT_OG_IMAGE, ORGANIZATION_NAME, SITE_LOGO_PATH, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, ORGANIZATION_NAME, SITE_LOCALE, SITE_NAME, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -66,9 +66,9 @@ export const metadata: Metadata = {
     description: "Portal de notícias oficial da ENDIAMA E.P.",
     images: [DEFAULT_OG_IMAGE.url],
   },
-  icons: {
-    icon: SITE_LOGO_PATH,
-  },
+  // Favicon and app icons come from the file conventions in this folder
+  // (favicon.ico, icon.png, apple-icon.png — the institutional symbol) and
+  // from manifest.ts.
   // Search Console / Bing Webmaster ownership tags — emitted only when the
   // corresponding env var is set (see .env.example).
   verification: {

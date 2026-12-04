@@ -21,6 +21,31 @@ if (!fs.existsSync(standaloneDir)) {
   process.exit(1);
 }
 
+// server.js tem de estar na raiz de .next/standalone. Se estiver numa
+// subpasta, o Next.js escolheu outra pasta como raiz do projecto (por
+// exemplo, por existir um package-lock.json numa pasta acima).
+if (!fs.existsSync(path.join(standaloneDir, "server.js"))) {
+  const nested = [];
+  const walk = (dir, depth) => {
+    if (depth > 6) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === "node_modules" || !entry.isDirectory()) continue;
+      const sub = path.join(dir, entry.name);
+      if (fs.existsSync(path.join(sub, "server.js"))) nested.push(path.relative(root, path.join(sub, "server.js")));
+      else walk(sub, depth + 1);
+    }
+  };
+  walk(standaloneDir, 0);
+  console.error(".next/standalone/server.js não foi criado.");
+  if (nested.length) {
+    console.error(`Encontrado em: ${nested.join(", ")} — o Next.js usou outra pasta como raiz (outputFileTracingRoot).`);
+    console.error("Verifique se existe um package-lock.json numa pasta acima do projecto (ex.: na pasta pessoal) e remova-o, ou confirme outputFileTracingRoot em next.config.ts.");
+  } else {
+    console.error('O passo "Collecting build traces" não terminou: veja os erros do build e se o processo foi interrompido por falta de memória (limites da conta cPanel).');
+  }
+  process.exit(1);
+}
+
 const copies = [
   { from: path.join(root, "public"), to: path.join(standaloneDir, "public") },
   { from: path.join(root, ".next", "static"), to: path.join(standaloneDir, ".next", "static") },

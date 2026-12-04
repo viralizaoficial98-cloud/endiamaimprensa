@@ -2,13 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { HiBars3, HiChevronDown, HiOutlineMagnifyingGlass, HiOutlineShieldCheck, HiXMark } from "react-icons/hi2";
 import type { SocialLink } from "@/domain/entities";
-import { SITE_LOGO_PATH } from "@/lib/site";
+import { EndiamaLogo } from "@/presentation/components/brand/endiama-logo";
 import { cn } from "@/lib/utils";
 import { SearchModal } from "@/presentation/components/search/search-modal";
 import { SocialIcons } from "./social-icons";
@@ -83,16 +82,7 @@ export function Header({ socialLinks }: { socialLinks: SocialLink[] }) {
         <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
           {/* The logo is the way back to the home page (there is no "Início" menu item). */}
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className="group relative flex shrink-0 items-center gap-3">
-            <div className="relative h-[52px] w-[116px] sm:h-[58px] sm:w-[129px]">
-              <Image
-                src={SITE_LOGO_PATH}
-                alt="ENDIAMA - Empresa Nacional de Diamantes de Angola"
-                fill
-                priority
-                sizes="130px"
-                className={cn("object-contain object-left transition-all duration-500", !solid && "brightness-0 invert")}
-              />
-            </div>
+            <EndiamaLogo size="header" priority />
           </Link>
 
           <nav aria-label={t("nav.menu")} className="hidden items-center gap-5 xl:flex 2xl:gap-7">
@@ -191,7 +181,9 @@ function MobileMenu({
             className="fixed inset-y-0 right-0 z-[70] flex w-[85%] max-w-sm flex-col overflow-y-auto bg-surface p-6 shadow-2xl"
           >
             <div className="mb-8 flex items-center justify-between">
-              <span className="font-heading text-lg font-medium">{t("nav.menu")}</span>
+              <Link href="/" onClick={onClose} aria-label="ENDIAMA — início">
+                <EndiamaLogo size="menu" />
+              </Link>
               <div className="flex items-center gap-3">
                 <LanguageSwitcher />
                 <button
