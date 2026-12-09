@@ -59,6 +59,9 @@ jobs:
       - name: 4. Lint
         run: npm run lint
 
+      - name: 5. Logótipos do Grupo ENDIAMA
+        run: node --test scripts/tests/*.test.mjs
+
       - name: 6. Build do frontend
         run: npm run build
 

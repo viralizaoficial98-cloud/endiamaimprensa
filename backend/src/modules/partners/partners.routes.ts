@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { z } from "zod";
 import { prisma } from "../../config/prisma";
 import { asyncHandler } from "../../common/async-handler";
 import { created, ok } from "../../common/api-response";
@@ -7,15 +6,7 @@ import { authenticate } from "../../guards/authenticate";
 import { authorize } from "../../guards/authorize";
 import { validate } from "../../middleware/validate";
 import { recordAudit } from "../audit/audit.service";
-
-const partnerSchema = z.object({
-  name: z.string().min(2),
-  logo: z.string().min(1),
-  website: z.string().optional(),
-  description: z.string().optional(),
-  order: z.number().int().optional(),
-  status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
-});
+import { partnerSchema } from "./partners.schema";
 
 export const partnersPublicRouter = Router();
 partnersPublicRouter.get(

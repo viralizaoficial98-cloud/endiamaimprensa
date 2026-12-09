@@ -93,7 +93,10 @@ Next.js (servidor) ──INTERNAL_API_URL──▶ Express 127.0.0.1:4000 ──
 - **Cabeçalhos.**
   - Passam o `Authorization`, os cookies e o `Host` originais.
   - São definidos `X-Forwarded-For`, `-Proto`, `-Host` e `-Port`; o Express usa
-    `trust proxy = 1`.
+    `trust proxy = 1`. O `X-Forwarded-For`, o `X-Real-IP` e o `Forwarded`
+    enviados pelo cliente são descartados: o `X-Forwarded-For` reencaminhado
+    contém apenas o `REMOTE_ADDR` visto pelo Apache, pelo que o IP não pode ser
+    forjado (limite de pedidos, auditoria, comentários).
   - Os cabeçalhos hop-by-hop são removidos.
   - Vários `Set-Cookie` são preservados.
 - **Uploads e respostas.** O corpo dos uploads é transmitido em fluxo; se o

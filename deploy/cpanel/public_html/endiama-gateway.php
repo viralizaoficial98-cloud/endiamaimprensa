@@ -15,8 +15,9 @@
  *    valor do pedido escolhe o host, a porta ou o esquema;
  *  - só é aceite um caminho de origem ("/..."), nunca um URL absoluto;
  *  - métodos HTTP limitados à lista abaixo;
- *  - X-Forwarded-For recebe sempre o IP real visto pelo Apache (REMOTE_ADDR),
- *    para que o limite de pedidos do backend continue a ser por visitante.
+ *  - X-Forwarded-For é SEMPRE substituído pelo IP real visto pelo Apache
+ *    (REMOTE_ADDR); o valor enviado pelo cliente é descartado, para que não
+ *    seja possível forjar o IP (limite de pedidos, auditoria, comentários).
  *
  * Gerado/instalado por scripts/deploy-cpanel.sh — não editar no servidor: as
  * alterações seriam substituídas no próximo deploy. Compatível com PHP >= 7.4
@@ -38,7 +39,7 @@ const ENDIAMA_ALLOWED_METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'
 const ENDIAMA_SKIP_REQUEST_HEADERS = [
     'host', 'connection', 'keep-alive', 'proxy-connection', 'proxy-authorization',
     'te', 'trailer', 'transfer-encoding', 'upgrade', 'content-length', 'expect',
-    'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-real-ip',
+    'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-real-ip', 'forwarded',
 ];
 const ENDIAMA_SKIP_RESPONSE_HEADERS = [
     'connection', 'keep-alive', 'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade',
@@ -192,13 +193,14 @@ function endiama_run(): void
     }
 
     $clientIp = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
-    $forwardedFor = isset($incoming['x-forwarded-for']) ? trim($incoming['x-forwarded-for'][1]) : '';
     $https = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
         || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
     $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
 
     $outgoing['host'] = 'Host: ' . $host;
-    $outgoing['x-forwarded-for'] = 'X-Forwarded-For: ' . ($forwardedFor !== '' ? $forwardedFor . ', ' : '') . $clientIp;
+    // Nunca reencaminhar o X-Forwarded-For do cliente (já excluído acima):
+    // o único valor de confiança é o endereço da ligação ao Apache.
+    $outgoing['x-forwarded-for'] = 'X-Forwarded-For: ' . $clientIp;
     $outgoing['x-forwarded-host'] = 'X-Forwarded-Host: ' . $host;
     $outgoing['x-forwarded-proto'] = 'X-Forwarded-Proto: ' . ($https ? 'https' : 'http');
     $outgoing['x-forwarded-port'] = 'X-Forwarded-Port: ' . ($https ? '443' : '80');

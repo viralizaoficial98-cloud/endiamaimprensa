@@ -342,7 +342,7 @@ export function mapClipping(dto: ClippingDto): Clipping {
 
 /** A logo value that isn't a usable, distinct image (empty, or the placeholder token
  * used while the official logo hasn't been supplied yet) falls back to an initials badge
- * instead of rendering a broken or wrong-brand image — see PartnerCard. */
+ * instead of rendering a broken or wrong-brand image — see buildGroupShowcase (src/lib/grupo-endiama.ts). */
 export function mapPartner(dto: PartnerDto): Partner {
   const hasLogo = Boolean(dto.logo) && dto.logo !== "PLACEHOLDER";
   return {

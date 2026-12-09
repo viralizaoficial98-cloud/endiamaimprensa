@@ -138,15 +138,25 @@ test("/api, /uploads e /rss.xml vão para o backend; /api/revalidate vai para o 
   }
 });
 
-test("cabeçalhos: Authorization passa, X-Forwarded-* definidos, hop-by-hop removidos", async () => {
+test("cabeçalhos: Authorization passa, X-Forwarded-* definidos (sem XFF do cliente), hop-by-hop removidos", async () => {
   const body = await json(
     await fetch(`${base}/api/auth/me`, {
-      headers: { Authorization: "Bearer abc", "X-Forwarded-For": "10.1.1.1", "Proxy-Connection": "x", Cookie: "s=1" },
+      headers: {
+        Authorization: "Bearer abc",
+        "X-Forwarded-For": "10.1.1.1",
+        "X-Real-IP": "10.2.2.2",
+        Forwarded: "for=10.3.3.3",
+        "Proxy-Connection": "x",
+        Cookie: "s=1",
+      },
     })
   );
   assert.equal(body.headers.authorization, "Bearer abc");
   assert.equal(body.headers.cookie, "s=1");
-  assert.equal(body.headers["x-forwarded-for"], "10.1.1.1, 127.0.0.1");
+  // O X-Forwarded-For enviado pelo cliente é descartado: só fica o REMOTE_ADDR.
+  assert.equal(body.headers["x-forwarded-for"], "127.0.0.1");
+  assert.equal(body.headers["x-real-ip"], undefined);
+  assert.equal(body.headers.forwarded, undefined);
   assert.equal(body.headers["x-forwarded-proto"], "http");
   assert.ok(body.headers["x-forwarded-host"]);
   assert.equal(body.headers["proxy-connection"], undefined);
